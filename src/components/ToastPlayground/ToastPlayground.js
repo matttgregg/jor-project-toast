@@ -1,12 +1,24 @@
 import React from 'react';
 
 import Button from '../Button';
+import ToastShelf from '../ToastShelf';
+import { ToastContext } from '../ToastProvider';
 
 import styles from './ToastPlayground.module.css';
 
 const VARIANT_OPTIONS = ['notice', 'warning', 'success', 'error'];
 
 function ToastPlayground() {
+  const [message, setMessage] = React.useState('');
+  const [variant, setVariant] = React.useState('notice');
+  const { addToast } = React.use(ToastContext);
+
+  const onSubmitToast = () => {
+    addToast({variant, message})
+    setMessage('');
+    setVariant('notice');
+  }
+
   return (
     <div className={styles.wrapper}>
       <header>
@@ -14,6 +26,12 @@ function ToastPlayground() {
         <h1>Toast Playground</h1>
       </header>
 
+      <ToastShelf />
+
+      <form onSubmit={e => {
+        e.preventDefault();
+        onSubmitToast();
+      }}>
       <div className={styles.controlsWrapper}>
         <div className={styles.row}>
           <label
@@ -24,7 +42,7 @@ function ToastPlayground() {
             Message
           </label>
           <div className={styles.inputWrapper}>
-            <textarea id="message" className={styles.messageInput} />
+            <textarea id="message" className={styles.messageInput} value={message} onChange={e => setMessage(e.target.value)} />
           </div>
         </div>
 
@@ -33,17 +51,21 @@ function ToastPlayground() {
           <div
             className={`${styles.inputWrapper} ${styles.radioWrapper}`}
           >
-            <label htmlFor="variant-notice">
-              <input
-                id="variant-notice"
-                type="radio"
-                name="variant"
-                value="notice"
-              />
-              notice
-            </label>
-
-            {/* TODO Other Variant radio buttons here */}
+            {VARIANT_OPTIONS.map(v => {
+              const id =  `variant-${v}`;
+              return (<label htmlFor={id} key={v}>
+                <input
+                    id={id}
+                    type="radio"
+                    name="variant"
+                    value={v}
+                    checked={variant === v}
+                    onChange={e => setVariant(e.target.value)}
+                />
+                    {v}
+                </label>
+              )
+            })}
           </div>
         </div>
 
@@ -56,6 +78,7 @@ function ToastPlayground() {
           </div>
         </div>
       </div>
+      </form>
     </div>
   );
 }

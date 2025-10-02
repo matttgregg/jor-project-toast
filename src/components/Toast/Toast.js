@@ -18,21 +18,28 @@ const ICONS_BY_VARIANT = {
   error: AlertOctagon,
 };
 
-function Toast() {
-  return (
-    <div className={`${styles.toast} ${styles.notice}`}>
-      <div className={styles.iconContainer}>
-        <Info size={24} />
-      </div>
-      <p className={styles.content}>
-        16 photos have been uploaded
-      </p>
-      <button className={styles.closeButton}>
-        <X size={24} />
-        <VisuallyHidden>Dismiss message</VisuallyHidden>
-      </button>
-    </div>
-  );
+function Toast({variant = 'notice', onDismiss, children}) {
+
+    const Icon = ICONS_BY_VARIANT[`${variant}`];
+    if (!Icon) {
+        throw new Error(`Unexpected variant ${variant}`)
+    }
+    const wrapperStyle = styles[variant];
+    return (
+        <div className={`${styles.toast} ${wrapperStyle}`}>
+            <div className={styles.iconContainer}>
+                <Icon size={24}/>
+            </div>
+            <p className={styles.content}>
+                <VisuallyHidden> {variant} </VisuallyHidden>
+                {children}
+            </p>
+            <button className={styles.closeButton} onClick={onDismiss} aria-label="Dismiss message"
+                    aria-live="off">
+                <X size={24}/>
+            </button>
+        </div>
+    );
 }
 
 export default Toast;
